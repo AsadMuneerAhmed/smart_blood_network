@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% from '_macros.html' import tag, csrf %}{% block body %}<h1>Administration</h1>
+<form method="post" action="{{ url_for('admin.tick') }}">{{ csrf() }}<button class="btn alt">Run escalation and expiry now</button></form>
+<h2>Suspicious request reports</h2>{% if not reports %}<div class="card muted">No reports.</div>{% else %}<div class="scroll"><table><tr><th>Request</th><th>Reporter</th><th>Reason</th><th>Status</th><th></th></tr>
+{% for p in reports %}<tr><td><a href="{{ url_for('req.detail', rid=p.request_id) }}">#{{ p.request_id }}</a> {{ tag(p.rstatus) }}</td><td>{{ p.rname }}</td><td>{{ p.reason }}</td><td>{{ p.status }}</td>
+<td>{% if p.status=='open' %}<form method="post" action="{{ url_for('admin.report_action', pid=p.id, action='reject') }}" style="display:inline">{{ csrf() }}<button class="btn sm">Reject request</button></form>
+<form method="post" action="{{ url_for('admin.report_action', pid=p.id, action='dismiss') }}" style="display:inline">{{ csrf() }}<button class="btn alt sm">Dismiss</button></form>{% endif %}</td></tr>{% endfor %}</table></div>{% endif %}
+<h2>Users</h2><div class="scroll"><table><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr>{% for u in users %}<tr><td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ u.role }}</td><td>{{ 'active' if u.active else 'disabled' }}</td>
+<td>{% if u.id!=g.user.id %}<form method="post" action="{{ url_for('admin.toggle', uid=u.id) }}">{{ csrf() }}<button class="btn alt sm">{{ 'Disable' if u.active else 'Enable' }}</button></form>{% endif %}</td></tr>{% endfor %}</table></div>{% endblock %}

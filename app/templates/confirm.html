@@ -1,0 +1,3 @@
+{% extends 'base.html' %}{% from '_macros.html' import csrf %}{% block body %}<div class="card narrow"><h1>Confirm donation</h1>
+<p>Donor <b>{{ s.name }}</b> accepted request #{{ s.request_id }} ({{ s.blood_group }}, {{ s.hospital }}). {{ s.units_arranged }}/{{ s.units_required }} units arranged.</p>
+{% if s.donation_confirmed %}<div class="flash ok">Already confirmed.</div>{% else %}<p class="muted">Confirm only after qualified staff have approved the donation.</p><form method="post">{{ csrf() }}<button class="btn ok">Confirm donation completed</button></form>{% endif %}</div>{% endblock %}

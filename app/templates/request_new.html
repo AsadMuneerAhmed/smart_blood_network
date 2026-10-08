@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% from '_macros.html' import csrf, opts %}{% block body %}
+<div class="card narrow" style="max-width:640px"><h1>Request blood</h1>
+<form method="post">{{ csrf() }}
+<div class="grid"><div><label>Blood group needed</label><select name="blood_group">{{ opts(C.BLOOD_GROUPS, f.get('blood_group')) }}</select></div>
+<div><label>Units required</label><input name="units" type="number" min="1" max="10" value="{{ f.get('units','1') }}"></div></div>
+<label>Hospital</label><select name="hospital">{% for h in C.HOSPITALS %}<option value="{{ loop.index0 }}" {{ 'selected' if f.get('hospital')==loop.index0|string }}>{{ h[0] }}, {{ h[1] }}</option>{% endfor %}</select>
+<div class="grid"><div><label>Required before</label><input name="required_before" type="datetime-local" value="{{ f.get('required_before','') }}" required></div>
+<div><label>Urgency</label><select name="urgency">{% for u in ['normal','urgent','critical'] %}<option {{ 'selected' if f.get('urgency')==u }}>{{ u }}</option>{% endfor %}</select></div></div>
+<label>Patient name</label><input name="patient_name" value="{{ f.get('patient_name','') }}" required><label>Contact phone</label><input name="contact_phone" value="{{ f.get('contact_phone','') }}" placeholder="0300-1234567" required>
+<label>What happened? (surgery, accident, thalassemia...)</label><textarea name="description" rows="4" maxlength="1000" required>{{ f.get('description','') }}</textarea>
+<p class="muted">The system also checks your urgency against the time left and keywords, and may raise the priority.</p>
+<p><button class="btn">Submit request</button></p></form></div>{% endblock %}

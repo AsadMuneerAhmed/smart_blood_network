@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% from '_macros.html' import tag, opts %}{% block body %}<h1>Donors</h1>
+<form class="filters"><div><label>Blood group</label><select name="blood_group"><option value="">Any</option>{{ opts(C.BLOOD_GROUPS, f.get('blood_group')) }}</select></div>
+<div><label>City</label><select name="city"><option value="">Any</option>{{ opts(['Karachi','Lahore','Islamabad'], f.get('city')) }}</select></div>
+<div><label>Availability</label><select name="available"><option value="">Any</option><option value="1" {{ 'selected' if f.get('available')=='1' }}>Available</option><option value="0" {{ 'selected' if f.get('available')=='0' }}>Unavailable</option></select></div>
+<div><label>Eligibility</label><select name="eligible"><option value="">Any</option><option value="1" {{ 'selected' if f.get('eligible')=='1' }}>Eligible</option><option value="0" {{ 'selected' if f.get('eligible')=='0' }}>Not eligible</option></select></div>
+<div><label>Last donation before</label><input type="date" name="last_before" value="{{ f.get('last_before','') }}"></div><button class="btn">Filter</button></form>
+<div class="scroll"><table><tr><th>ID</th><th>Group</th><th>Area</th><th>Last donation</th><th>Donations</th><th>Eligibility</th>{% if is_admin %}<th>Phone</th>{% endif %}</tr>
+{% for d, ok, why in rows %}<tr><td>D-{{ d.user_id }}</td><td><b>{{ d.blood_group }}</b></td><td>{{ d.area }}, {{ d.city }}</td><td>{{ d.last_donation_date or 'never' }}</td><td>{{ d.total_donations }}</td><td>{{ tag('verified' if ok else 'rejected') }} <span class="muted">{{ why }}</span></td>{% if is_admin %}<td>{{ d.phone }}</td>{% endif %}</tr>{% endfor %}</table></div>
+<p class="muted">Contact details of donors are hidden from coordinators until the donor accepts a request.</p>{% endblock %}

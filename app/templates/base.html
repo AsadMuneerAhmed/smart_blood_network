@@ -1,0 +1,15 @@
+{% from '_macros.html' import csrf %}<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Smart Blood Network{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">{% block head %}{% endblock %}</head><body>
+<header class="top"><a class="brand" href="/"><span class="drop"></span>Smart Blood Network</a>
+<nav>{% if g.user %}{% set role = g.user.role %}
+{% if role=='requester' %}<a href="{{ url_for('req.new') }}">New request</a><a href="{{ url_for('req.my_requests') }}">My requests</a>{% endif %}
+{% if role=='donor' %}<a href="{{ url_for('donor.home') }}">My donor page</a>{% endif %}
+{% if role in ('coordinator','admin') %}<a href="{{ url_for('coord.home') }}">Verification</a><a href="{{ url_for('req.my_requests') }}">Requests</a><a href="{{ url_for('coord.donors') }}">Donors</a><a href="{{ url_for('admin.dashboard') }}">Dashboard</a>{% endif %}
+{% if role=='admin' %}<a href="{{ url_for('admin.panel') }}">Admin</a>{% endif %}
+<a href="{{ url_for('auth.notifications') }}">Notifications{% if unread %}<span class="n">{{ unread }}</span>{% endif %}</a>
+<form method="post" action="{{ url_for('auth.logout') }}" style="display:inline">{{ csrf() }}<button class="btn alt sm">Log out ({{ g.user.name.split()[0] }})</button></form>
+{% else %}<a href="{{ url_for('auth.login') }}">Log in</a><a href="{{ url_for('auth.register') }}">Register</a>{% endif %}</nav></header>
+<main>{% for c, m in get_flashed_messages(with_categories=true) %}<div class="flash {{ c }}">{{ m }}</div>{% endfor %}{% block body %}{% endblock %}</main>
+<footer class="disc">{{ disclaimer }}</footer></body></html>

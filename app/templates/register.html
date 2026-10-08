@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% from '_macros.html' import csrf, opts %}{% block body %}
+<div class="card narrow"><h1>Create your account</h1>
+<form method="post">{{ csrf() }}
+<label>Account type</label><select name="role" id="role" onchange="document.getElementById('d').hidden=this.value!='donor'">
+<option value="requester" {{ 'selected' if f.get('role')=='requester' }}>I need blood (requester)</option><option value="donor" {{ 'selected' if f.get('role')=='donor' }}>I want to donate (donor)</option></select>
+<label>Full name</label><input name="name" value="{{ f.get('name','') }}" required><label>Email</label><input name="email" type="email" value="{{ f.get('email','') }}" required>
+<label>Phone</label><input name="phone" value="{{ f.get('phone','') }}" placeholder="0300-1234567" required><label>Password</label><input name="password" type="password" minlength="6" required>
+<div id="d" {{ 'hidden' if f.get('role')!='donor' }}><label>Blood group</label><select name="blood_group">{{ opts(C.BLOOD_GROUPS, f.get('blood_group')) }}</select>
+<label>Age</label><input name="age" type="number" min="18" max="65" value="{{ f.get('age','') }}"><label>Area</label><select name="area">{{ opts(C.LOCATIONS.keys()|list, f.get('area')) }}</select>
+<label>Home address (private, never shown to others)</label><input name="address" value="{{ f.get('address','') }}"><label>Last donation date (leave empty if never)</label><input name="last_donation_date" type="date" value="{{ f.get('last_donation_date','') }}"></div>
+<p><button class="btn">Create account</button></p></form></div>{% endblock %}

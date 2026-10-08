@@ -1,0 +1,2 @@
+{% extends 'base.html' %}{% block body %}<h1>Notifications</h1>{% if not rows %}<div class="card muted">Nothing here yet.</div>{% endif %}
+{% for n in rows %}<div class="card"><span class="muted">{{ n.created_at[:16] }} &middot; {{ n.channel }}</span><br>{{ n.message|e|replace('\n','<br>')|safe }}{% if n.request_id %} <a href="{{ url_for('req.detail', rid=n.request_id) }}">View request</a>{% endif %}</div>{% endfor %}{% endblock %}

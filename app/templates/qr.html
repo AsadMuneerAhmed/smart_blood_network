@@ -1,0 +1,2 @@
+{% extends 'base.html' %}{% block body %}<div class="card narrow" style="text-align:center"><h1>Donation confirmation</h1><p>Show this to the coordinator at {{ s.hospital }} ({{ s.blood_group }} request #{{ s.request_id }}).</p>
+<div class="qr"><img src="{{ url_for('donor.qr_svg', sid=s.id) }}" alt="QR code" onerror="this.parentNode.hidden=true"></div><p class="muted">If no QR code is shown, read this code aloud:</p><div class="code">{{ s.confirm_token }}</div><p><a class="btn alt" href="{{ url_for('donor.home') }}">Back</a></p></div>{% endblock %}

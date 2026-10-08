@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% from '_macros.html' import tag, csrf, opts %}{% block body %}
+<div class="head"><span class="chip big">{{ d.blood_group }}</span><div><h1>Hello, {{ g.user.name.split()[0] }}</h1>
+<span class="tag {{ 'verified' if ok[0] else 'rejected' }}">{{ 'Eligible to donate' if ok[0] else 'Not eligible: ' ~ ok[1] }}</span> <span class="muted">{{ d.total_donations }} donation(s)</span></div></div>
+<h2>Requests waiting for you</h2>
+{% if not invites %}<div class="card muted">No open requests right now. You will be notified when a compatible patient needs blood nearby.</div>{% endif %}
+{% for s in invites %}<div class="card {{ 'warn' if s.priority!='normal' }}"><div class="row"><span class="chip">{{ s.blood_group }}</span><div><b>{{ s.hospital }}</b> {{ tag(s.priority) }}<br>{{ s.summary }}<br><span class="muted">About {{ [1, s.distance_km|round|int]|max }} km away &middot; match {{ s.match_score }}%</span></div></div>
+<form method="post" action="{{ url_for('donor.respond', sid=s.id) }}" class="row" style="margin-top:.6rem">{{ csrf() }}<button name="action" value="accept" class="btn ok">I can donate</button><button name="action" value="decline" class="btn alt">Not now</button></form></div>{% endfor %}
+<h2>My profile</h2><div class="card"><form method="post" action="{{ url_for('donor.profile') }}"><div class="grid">
+<div><label>Age</label><input name="age" type="number" min="18" max="65" value="{{ d.age }}"></div><div><label>Area</label><select name="area">{{ opts(C.LOCATIONS.keys()|list, d.area) }}</select></div>
+<div><label>Unavailable until (optional)</label><input type="date" name="unavailable_until" value="{{ d.unavailable_until or '' }}"></div></div>
+<label>Home address (private)</label><input name="address" value="{{ d.address or '' }}"><label><input type="checkbox" name="available" {{ 'checked' if d.available }}> I am available to donate</label>
+<p class="muted">Last donation: {{ d.last_donation_date or 'never' }}. Your phone, email and address are shared only after you accept a request.</p><button class="btn">Save profile</button></form></div>
+<h2>History</h2>{% if history %}<div class="scroll"><table><tr><th>Request</th><th>Hospital</th><th>Your response</th><th></th></tr>{% for s in history %}<tr><td>#{{ s.request_id }}</td><td>{{ s.hospital }}</td><td>{{ tag(s.response_status) }}{% if s.donation_confirmed %} {{ tag('completed') }}{% endif %}</td>
+<td>{% if s.response_status=='accepted' and not s.donation_confirmed %}<a href="{{ url_for('donor.qr', sid=s.id) }}">Show QR code</a>{% endif %}</td></tr>{% endfor %}</table></div>{% else %}<div class="card muted">No history yet.</div>{% endif %}{% endblock %}

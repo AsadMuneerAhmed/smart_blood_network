@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% from '_macros.html' import tag, opts %}{% block body %}<h1>Blood requests</h1>
+<form class="filters"><div><label>Blood group</label><select name="blood_group"><option value="">Any</option>{{ opts(C.BLOOD_GROUPS, f.get('blood_group')) }}</select></div>
+<div><label>City</label><select name="city"><option value="">Any</option>{{ opts(['Karachi','Lahore','Islamabad'], f.get('city')) }}</select></div>
+<div><label>Hospital</label><select name="hospital"><option value="">Any</option>{{ opts(C.HOSPITALS|map(attribute=0)|list, f.get('hospital')) }}</select></div>
+<div><label>Status</label><select name="status"><option value="">Any</option>{{ opts(steps+['cancelled','expired','rejected'], f.get('status')) }}</select></div>
+<div><label>Urgency</label><select name="urgency"><option value="">Any</option>{{ opts(['normal','urgent','critical'], f.get('urgency')) }}</select></div>
+<div><label>Verification</label><select name="verification"><option value="">Any</option>{{ opts(['pending','verified','rejected'], f.get('verification')) }}</select></div>
+<div><label>Date</label><input type="date" name="date" value="{{ f.get('date','') }}"></div><button class="btn">Filter</button></form>
+{% if not rows %}<div class="card">No requests match. {% if g.user.role=='requester' %}<a href="{{ url_for('req.new') }}">Create a blood request</a>{% endif %}</div>{% else %}
+<div class="scroll"><table><tr><th>#</th><th>Group</th><th>Hospital</th><th>Units</th><th>Priority</th><th>Status</th><th>Verified</th><th>Needed by</th></tr>
+{% for r in rows %}<tr><td><a href="{{ url_for('req.detail', rid=r.id) }}">{{ r.id }}</a></td><td><b>{{ r.blood_group }}</b></td><td>{{ r.hospital }}</td><td>{{ r.units_arranged }}/{{ r.units_required }}</td>
+<td>{{ tag(r.priority) }}</td><td>{{ tag(r.status) }}</td><td>{{ tag(r.verification_status) }}</td><td>{{ r.required_before[:16] }}</td></tr>{% endfor %}</table></div>{% endif %}{% endblock %}

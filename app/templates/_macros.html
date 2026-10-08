@@ -1,0 +1,3 @@
+{% macro tag(v) %}<span class="tag {{ v }}">{{ v|replace('_',' ') }}</span>{% endmacro %}
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% macro opts(items, sel='') %}{% for i in items %}<option value="{{ i }}" {{ 'selected' if i==sel }}>{{ i }}</option>{% endfor %}{% endmacro %}

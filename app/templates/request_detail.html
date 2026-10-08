@@ -1,0 +1,33 @@
+{% extends 'base.html' %}{% from '_macros.html' import tag, csrf %}
+{% block head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% block body %}
+<div class="head"><span class="chip big">{{ r.blood_group }}</span><div><h1>{{ r.units_required }} unit(s) at {{ r.hospital }}</h1>{{ tag(r.priority) }} {{ tag(r.status) }} <span class="muted">Needed by {{ r.required_before[:16] }}</span></div></div>
+{% if r.verification_status=='verified' %}<div class="verified-badge">&#10003; Verified Blood Request{% if r.hospital_verified %} &middot; hospital contact confirmed{% endif %}</div>{% endif %}
+{% if r.status in ('cancelled','expired','rejected') %}<div class="flash error">This request is {{ r.status }}.</div>
+{% else %}<div class="stepper">{% set idx = steps.index(r.status) %}{% for s in steps %}<div class="{{ 'now' if loop.index0==idx else 'done' if loop.index0<idx }}">{{ s|replace('_',' ')|capitalize }}</div>{% endfor %}</div>{% endif %}
+<div class="card"><p>{{ r.summary }}</p>{% if staff or owner %}<p class="muted">Patient: {{ r.patient_name }} &middot; Contact: {{ r.contact_phone }}<br>{{ r.description }}</p>{% endif %}
+<div class="bar"><i style="width:{{ 100*r.units_arranged/r.units_required }}%"></i></div><p class="muted">{{ r.units_arranged }} of {{ r.units_required }} units arranged &middot; search radius {{ '%g'|format(r.radius_km) }} km &middot; wave {{ r.wave }}</p>
+<div class="row">
+{% if (owner or staff) and r.status not in ('cancelled','expired','rejected','completed') %}<form method="post" action="{{ url_for('req.cancel', rid=r.id) }}">{{ csrf() }}<button class="btn alt sm">Cancel request</button></form>{% endif %}
+{% if (owner or staff) and r.status=='fulfilled' %}<form method="post" action="{{ url_for('req.complete', rid=r.id) }}">{{ csrf() }}<button class="btn ok sm">Mark as completed</button></form>{% endif %}
+{% if staff and r.status in ('active','donors_contacted','partially_fulfilled') %}<form method="post" action="{{ url_for('coord.escalate', rid=r.id) }}">{{ csrf() }}<button class="btn sm">Notify next wave now</button></form>{% endif %}
+{% if staff and r.status=='pending_verification' %}<form method="post" action="{{ url_for('coord.verify', rid=r.id) }}">{{ csrf() }}<label style="margin:0"><input type="checkbox" name="hospital_ok"> Hospital contact verified</label><button name="action" value="approve" class="btn ok sm">Verify</button><button name="action" value="reject" class="btn alt sm">Reject</button></form>{% endif %}
+</div></div>
+{% if not reported and not owner %}<details><summary class="muted">Report as suspicious</summary><form method="post" action="{{ url_for('req.report', rid=r.id) }}">{{ csrf() }}<input name="reason" placeholder="Why does this look fake?" required><button class="btn alt sm">Send report</button></form></details>{% endif %}
+{% if owner or staff %}
+<h2>Donor responses</h2>{% if not resp %}<div class="card muted">No donors notified yet. Matching starts once a coordinator verifies the request.</div>{% else %}
+<div class="scroll"><table><tr><th>Donor</th><th>Distance</th>{% if staff %}<th>Match</th>{% endif %}<th>Status</th><th>Contact</th></tr>
+{% for s in resp %}<tr><td>D-{{ s.donor_id }}{% if staff %} <span class="muted">({{ s.area }})</span>{% endif %}</td><td>~{{ [1, s.distance_km|round|int]|max }} km</td>{% if staff %}<td>{{ s.match_score }}%</td>{% endif %}<td>{{ tag(s.response_status) }}{% if s.donation_confirmed %} {{ tag('completed') }}{% endif %}</td>
+<td>{% if s.response_status=='accepted' %}{{ s.name }}<br>{{ s.phone }}<br>{{ s.email }}{% else %}<span class="muted">Hidden until the donor accepts</span>{% endif %}</td></tr>{% endfor %}</table></div>{% endif %}
+{% endif %}
+{% if staff and preview %}<h2>Smart match preview</h2><div class="scroll"><table><tr><th>Donor</th><th>Area</th><th>Distance</th><th>Match score</th></tr>
+{% for m in preview %}<tr><td>D-{{ m.donor_id }} ({{ m.blood_group }})</td><td>{{ m.area }}</td><td>{{ m.distance }} km</td><td>{% if m.eligible %}<b>{{ m.score }}%</b>{% else %}<span class="muted">Not Eligible &mdash; {{ m.reason }}</span>{% endif %}</td></tr>{% endfor %}</table></div>{% endif %}
+{% if owner or staff %}<h2>Live donor map</h2><div id="map"></div><p class="muted">Donors are shown at area level only. Exact locations are never exposed.</p>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
+fetch("{{ url_for('api.geo', rid=r.id) }}").then(r=>r.json()).then(g=>{
+ if(typeof L==='undefined')return;const m=L.map('map').setView([g.hospital.lat,g.hospital.lng],11);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap'}).addTo(m);
+ L.marker([g.hospital.lat,g.hospital.lng]).addTo(m).bindPopup('<b>'+g.hospital.name+'</b>');
+ L.circle([g.hospital.lat,g.hospital.lng],{radius:g.radius_km*1000,color:'#a61b2b',fillOpacity:.05}).addTo(m);
+ g.donors.forEach(d=>L.circleMarker([d.lat,d.lng],{radius:7,color:d.status=='accepted'?'#17756a':'#2b5aa7'}).addTo(m).bindPopup(d.code+' &middot; ~'+Math.round(d.km)+' km &middot; '+d.status));});
+</script>{% endif %}{% endblock %}
